@@ -33,17 +33,17 @@ Conditional covariances often arise due to the way that the data were collected.
 Clustered observation arises when the data are collected in groups such that the observations within one group tend to be more similar than observations made in different groups.  This gives rise to an
 #link("https://en.wikipedia.org/wiki/intraclass_correlation")[intraclass correlation] between two observations made on the same group. For example, suppose that we randomly sample communities, and then within each community we randomly sample 100 people and obtain their incomes. Since two people in a community tend to have similar incomes, any two observations made in the same community will be correlated.
 
-Longitudinal observation arises when the same unit, or individual, is observed repeatedly over time.  Suppose we collect the income from each person every year over multiple years. These data are clustered in the sense that two observations of the same person will tend to be more similar than observations made on different people.  But in addition, repeated measures of the same person's income in consecutive or closely-spaced years are likely to be more similar than incomes on the same person measured further apart in time. Data collected in this way are called _longitudinal data_, and such data usually exhibit _serial dependence_.  This resembles the type of dependence seen in time series, except that here we typically have short sequences on many units instead of one long sequence.  These data are also known as #link("https://en.wikipedia.org/wiki/Panel_data")[panel data].
+Longitudinal observation arises when the same unit, or individual, is observed repeatedly over time.  Suppose we collect the income from each person every year over multiple years. These data are clustered in the sense that two observations of the same person will tend to be more similar than observations made on different people.  But in addition to being clustered, repeated measures of the same person's income in consecutive or closely-spaced years are likely to be more similar than the income values for the same person measured further apart in time. Data collected in this way are called _longitudinal data_, and such data usually exhibit _serial dependence_.  This resembles the type of dependence seen in time series, except that here we typically have short sequences on many units instead of one long sequence.  These data are also known as #link("https://en.wikipedia.org/wiki/Panel_data")[panel data].
 
-Generically, we can refer to a collection of repeated measures that may be statistically dependent as a _block_. If we have a clustered sample, then each cluster is an unordered block. If we have longitudinal data, then each person provides an ordered block. 
+Generically, we can refer to a collection of repeated measures that may be statistically dependent as a _block_. If we have a clustered sample, then each cluster is an unordered block. If we have longitudinal data, then each person provides an ordered block.
 
 == Multilevel regression to accommodate heterogeneity
 
-Another use-case for multilevel regression is when we have data that would naturally be described by a large number of parameters, but we wish to avoid fitting a high dimensional, highly parameterized model. Suppose we have many blocks of observations, and let $y_(i j)$ denote the $j^"th"$ observation within the $i^"th"$ block. Suppose also that there is a regression relationship of the form 
+Another use-case for multilevel regression is when we have data that would naturally be described by a large number of parameters, but we wish to avoid fitting a high dimensional, highly parameterized model. Suppose we have many blocks of observations, and let $y_(i j)$ denote the $j^"th"$ observation within the $i^"th"$ block. Suppose also that there is a regression relationship of the form
 
 $
 E[y_(i j) | x_(i j)] = alpha + beta' x_(i j) + alpha_i + beta'_i x_(i j).
-$ 
+$
 
 That is, we model the expected value of the response $y_(i j)$ as a linear function of the covariates $x_(i j)$, but we allow each block to have its own intercept $alpha_i$ and its own coefficient vector $beta_i$. If we assume additive errors, the full model can be written as
 
@@ -51,17 +51,17 @@ $
 y_(i j) = alpha + beta' x_(i j) + alpha_i + beta'_i x_(i j) + epsilon_(i j)
 $
 
-In a "fixed effects" approach, the $alpha_i$ and $beta_i$ would be treated as parameters to be fit, e.g. by least squares or using a GLM. Such a model could have thousands of parameters. In addition to computational challenges, it may be quite difficult to demonstrate that the estimates lie close to their true values, due to the #link("https://arxiv.org/pdf/1301.6278")[Neyman-Scott paradox]. On the other hand, it may be untenable to require all the $alpha_i$ and/or all the $beta_i$ to take on a common value.
+In a "fixed effects" approach, the $alpha_i$ and $beta_i$ would be treated as parameters to be fit, e.g. by least squares or using a GLM. Such a model could have thousands of parameters. In addition to computational challenges, it may be quite difficult to demonstrate that the estimates lie close to their true values due to the #link("https://arxiv.org/pdf/1301.6278")[Neyman-Scott paradox]. On the other hand, it may be untenable to require all the $alpha_i$ and/or all the $beta_i$ to take on a common value.
 
-Multilevel regression circumvents these difficulties by treating the $alpha_i$ and $beta_i$ as random effects. This means that we take $(alpha_i, beta_i)$ for $i=1, ..., m$ (where $m$ is the number of blocks or groups) to be independent and identically distributed (iid) draws from a distribution with mean zero, and covariance $Psi$ to be estimated from the data. The requirement that the mean is zero is simply for the model to be identified, since we always include an intercept ($alpha$) and non-random coefficient vector for $x$ ($beta$) in the model.  The distribution of random effects is in practice often taken to be Gaussian, but the sensitivity of the results to this specification may not be strong.
+Multilevel regression circumvents these difficulties by treating the $alpha_i$ and $beta_i$ as random effects. This means that we take $(alpha_i, beta_i)$ for $i=1, ..., m$ (where $m$ is the number of blocks or groups) to be independent and identically distributed (iid) draws from a distribution with mean zero, and covariance $Psi$ to be estimated from the data. The requirement that the mean is zero is simply for the model to be identified, since we always include an intercept ($alpha$) and non-random coefficient vector for $x$ ($beta$) in the model as "fixed effects".  The distribution of random effects is in practice often taken to be Gaussian, but the sensitivity of the results to this specification may not be strong.
 
-When estimating such a model, we marginalize out the random effects, leaving behing a model that only includes low-dimensional fixed effects $alpha$ and $beta$, which do not depend on $i$, and the "structural variance parameters" $Psi$ and $sigma^2$ where $sigma^2$ is the residual variance. These parameters can be estimated using maximum likelihood techniques, and inference can be carried out using techniques based on the Fisher information matrix.
+When estimating such a model, we marginalize out the random effects, leaving a model that only includes low-dimensional fixed effects $alpha$ and $beta$, which do not depend on $i$, and the "structural variance parameters" $Psi$ and $sigma^2$ where $sigma^2$ is the residual variance. These parameters can be estimated using maximum likelihood techniques, and inference can be carried out using techniques based on the Fisher information matrix.
 
-Note that although multilevel regression models are relatively parsimonious in terms of parameters, their likelihoods can be difficult to maximize. A great deal of effort has been put into developing software tools like lme4 in R to fit such models to large datasets. Estimation and inference for linear mixed effects models is largely a solved problem, but the analagous generalized linear mixed effects models (known as glmer or glimmix) remain a challenge and issues often arise when fitting such models in practice.
+Note that although multilevel regression models are relatively parsimonious in terms of parameters, their likelihoods can be difficult to maximize. A great deal of effort has been put into developing software tools like lme4 in R to fit such models to large datasets. Estimation and inference for linear mixed effects models is largely a solved problem, but the analagous methods for fitting generalized linear mixed effects models (known as glmer or glimmix) remain a challenge and issues often arise when fitting such models in practice.
 
 = A single level of blocking
 
-Let $y_(i j)$ denote the $j^"th"$ repeated measure for the $i^"th"$ block, where the blocks may be present due to reasons such as repeated measures or heterogeneous effects. We may choose to proceed by introducing a _random effect_, with the most basic random effect being a _random intercept_. A random intercept is a random variable $alpha_i$ that arises in the following model:
+Here we study in more detail the simplest multilevel model, which has a single level of blocking with a random intercept for each block.  Let $y_(i j)$ denote the $j^"th"$ repeated measure for the $i^"th"$ block.  We may choose to proceed by introducing a _random intercept_, which is a random variable $alpha_i$ that arises in the following model:
 
 $
 y_(i j) = alpha + beta' x_(i j) + alpha_i + epsilon_(i j).
@@ -79,7 +79,7 @@ This linear predictor is exactly the same as would be present in a conventional 
 
 The random intercepts $alpha_i$ are a collection of independent and identically distributed (IID) random variables assumed to follow a distribution with mean zero and variance $tau^2$. Finally, we have _unexplained variation_ specific to each observation that is represented through the random variables $epsilon_(i j)$, which are iid random variables with mean zero and variance $sigma^2$ that are independent of the $alpha_i$.
 
-We can now study the marginal moments of the multilevel model. The marginal mean is
+We can now study the marginal moments of this multilevel model. The marginal mean is
 
 $
 E[y_(i j) | x_(i j)] = alpha + beta' x_(i j),
@@ -177,13 +177,13 @@ Random effects models are not the only way to accommodate dependence in a regres
 
 Most modern software for fitting multilevel models expects the data to be in _long form_, meaning that there is one row of data per observation.  Repeated observations within a block result in multiple rows of data.  This is in contrast to _wide form_ data where there is one row of data per block, with different columns within a row corresponding to repeated observations within a block.  Long form is usually preferred because it is more flexible, easily accommodating unbalanced data where the number or alignment of repeated measures varies across the blocks.
 
-For example in the case of the two-way layout $y_(i j)$ with $i$ indexing blocks and $j$ indexing observations within blocks, we restructure the data so that $tilde(y)_k$, $i_k$, and $j_k$ contain the values of $y_(i j)$, $i$, and $j$ for a single data point, where $k=1, ..., N$ indexes the collection of all observations. 
+For example in the case of the two-way layout $y_(i j)$ with $i$ indexing blocks and $j$ indexing observations within blocks, we restructure the data so that $tilde(y)_k$, $i_k$, and $j_k$ contain the values of $y_(i j)$, $i$, and $j$ for a single data point, where $k=1, ..., N$ indexes the collection of all observations.
 
 #link("https://www.academia.edu/48792788/Graham_Neil_Wilkinson_1927_2016")[Graham Wilkinson] and CE Rogers introduced a formula language for regression models accommodating complex forms of nested and crossed random effects that is now standard across most software packages for regression analysis.  In this formalism, the "random intercepts" model discussed above can be expressed using the formula `y ~ x1 + x2 + (1 | b)`, where the special syntax `(1 | b)` indicates that the model has a random intercept, with distinct values of $b$ defining groups that each have their own random intercept. The formula for a model with random slopes can be expressed with the formula `y ~ x1 + x2 + (1 + x1 | b)`.
 
 == Predicting random effects
 
-There are three distinct types of values in a multilevel regression: the data, the random effects, and the parameters. 
+There are three distinct types of values in a multilevel regression: the data, the random effects, and the parameters.
 
 - The data are always observed, and above would be denoted $y$, $x$, along with batch or group labels. The data can be further partitioned into data that are modeled as random ($y$), and data that are conditioned upon so can be viewed as either fixed (deterministic) or random ($x$).
 
@@ -191,7 +191,7 @@ There are three distinct types of values in a multilevel regression: the data, t
 
 - The random effects $alpha_i$ and $beta_i$, and the "errors" $epsilon_(i j)$ are latent random variables that are not observed.
 
-In frequentist statistics, we _estimate_ parameters and _predict_ unobserved random variables. When we predict the random effects we usually use an approach called #link("https://arnabc74.github.io/linmod/blup.pdf")[Best Linear Unbiased Prediction] (BLUP). BLUPs utilize a form of _partial pooling_ that is adaptive to the amount of information in the data that is informative about the value of a random effect.  In the setting of the random intercepts model $y_(i j) = alpha  + alpha_i + epsilon_(i j)$, the BLUP for group $i$ is a weighted average of the group mean $overline(y)_(i dot.c)$ and the overall mean $overline(y)_(dot.c dot.c)$.  Specifically, it is 
+In frequentist statistics, we _estimate_ parameters and _predict_ unobserved random variables. When we predict the random effects we usually use an approach called #link("https://arnabc74.github.io/linmod/blup.pdf")[Best Linear Unbiased Prediction] (BLUP). BLUPs utilize a form of _partial pooling_ that is adaptive to the amount of information in the data that is informative about the value of a random effect.  In the setting of the random intercepts model $y_(i j) = alpha  + alpha_i + epsilon_(i j)$, the BLUP for group $i$ is a weighted average of the group mean $overline(y)_(i dot.c)$ and the overall mean $overline(y)_(dot.c dot.c)$.  Specifically, it is
 
 $
 hat(alpha)_i = lambda_i dot.c overline(y)_(i dot.c) + (1 - lambda_i) dot.c overline(y)_(dot.c dot.c),
